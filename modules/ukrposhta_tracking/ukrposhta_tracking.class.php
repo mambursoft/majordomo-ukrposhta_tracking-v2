@@ -104,4 +104,19 @@ class ukrposhta_tracking extends module
 
     function install($data = '') { parent::install(); }
     function dbInstall($data) { return ''; }
+  function run()
+  {
+   $out = array();
+   if ($this->action == 'admin') { $this->admin($out); } else { $this->usual($out); }
+   $out['ACTION'] = $this->action;
+   $templates = array();
+   if (defined('DIR_TEMPLATES')) { $templates[] = DIR_TEMPLATES . 'ukrposhta_tracking/action_admin.html'; }
+   if (defined('ROOT')) { $templates[] = ROOT . 'templates/ukrposhta_tracking/action_admin.html'; }
+   $templates[] = dirname(dirname(__FILE__)) . '/templates/ukrposhta_tracking/action_admin.html';
+   $template = '';
+   foreach ($templates as $candidate) { if (is_file($candidate)) { $template = $candidate; break; } }
+   if ($template === '') { $this->result = 'ukrposhta_tracking: template action_admin.html not found'; return; }
+   $parser = new parser($template, $out, $this);
+   $this->result = $parser->result;
+  }
 }
